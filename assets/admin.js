@@ -341,7 +341,7 @@
         $(document).on('click', '[data-cs-copy-url]', function () {
             var text = $(this).closest('.cs-mfb-url-box').find('code').text().trim();
             if (!text || !navigator.clipboard) {
-                Swal.fire({ title: 'Copy manually', html: '<code>' + text + '</code>', icon: 'info' });
+                Swal.fire({ title: 'Copy manually', html: '<code>' + $('<div>').text(text).html() + '</code>', icon: 'info' });
                 return;
             }
             navigator.clipboard.writeText(text).then(function () {

@@ -2,10 +2,10 @@
 Contributors: codesolz, m.tuhin
 Tags: google shopping, woocommerce, product feed, merchant center, google merchant feed
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,14 @@ No. Everything runs on your server, and there's no tracking or telemetry. The pl
 
 == Changelog ==
 
+= 1.0.5 =
+* Compatibility: Tested with WordPress 7.2 and WooCommerce 11.3. No WordPress function or hook that 7.2 marks as deprecated is in use.
+* Security: The CSV issues export now neutralises product names, SKUs and links that begin with =, +, - or @, so a crafted product name cannot run as a formula when the file is opened in Excel or Google Sheets.
+* Security: The feed URL shown in the "Copy manually" fallback dialog is now escaped.
+* Fix: Shop Managers can now save the plugin settings. Before, the Settings page opened for them but saving failed with an HTTP 403 error.
+* Fix: Backslashes typed in the feed title, title prefix, default brand or default Google category are no longer removed on save.
+* Fix: CSV export no longer raises a deprecation notice on PHP 8.4 and later.
+
 = 1.0.4 =
 * New: About Us page at the end of the Feed Booster menu: what this plugin does, where to get help, and the other CodeSolz plugins. Its icons ship with the plugin, so the page loads nothing from outside your site.
 
@@ -145,6 +153,9 @@ No. Everything runs on your server, and there's no tracking or telemetry. The pl
 * WooCommerce HPOS compatibility.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Security and compatibility release: hardens the CSV export, lets Shop Managers save settings, and is tested with WordPress 7.2. Recommended for all users.
 
 = 1.0.2 =
 Adds 2 new policy rules (duplicate title/GTIN/MPN detection), a real feed-URL reachability check, a Feed Health column on the Products list, and a Site Health test. No settings changes required.

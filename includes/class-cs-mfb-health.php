@@ -290,7 +290,7 @@ class CodeSolz_MFB_Health {
 			'RULE-D01','RULE-D02','RULE-D03','RULE-D04',
 		);
 
-		fputcsv( $fh, array_merge(
+		self::write_csv_row( $fh, array_merge(
 			array( 'product_id', 'sku', 'title', 'permalink', 'health_score', 'score_tier' ),
 			$rule_ids,
 			array( 'issues_summary' )
@@ -355,12 +355,12 @@ class CodeSolz_MFB_Health {
 					}
 				}
 
-				fputcsv( $fh, array_merge(
+				self::write_csv_row( $fh, array_merge(
 					array(
 						$product->get_id(),
-						$product->get_sku(),
-						$product->get_name(),
-						get_permalink( $product->get_id() ),
+						self::csv_safe( $product->get_sku() ),
+						self::csv_safe( $product->get_name() ),
+						self::csv_safe( get_permalink( $product->get_id() ) ),
 						$score,
 						CodeSolz_MFB_Health_Score::get_tier( $score ),
 					),
@@ -372,5 +372,34 @@ class CodeSolz_MFB_Health {
 		} while ( count( $query->posts ) === $per );
 
 		fclose( $fh );
+	}
+
+	/**
+	 * Write one CSV row. The escape character is passed explicitly because
+	 * PHP 8.4 deprecates relying on fputcsv()'s default.
+	 *
+	 * @param resource $fh  Output handle.
+	 * @param array    $row Cell values.
+	 */
+	protected static function write_csv_row( $fh, array $row ) {
+		fputcsv( $fh, $row, ',', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fputcsv
+	}
+
+	/**
+	 * Neutralise a text cell that a spreadsheet would run as a formula.
+	 *
+	 * Product names and SKUs can be edited by shop staff. A value such as
+	 * =HYPERLINK(...) would otherwise execute when an admin opens the export
+	 * in Excel or Google Sheets.
+	 *
+	 * @param mixed $value Cell value.
+	 * @return string
+	 */
+	protected static function csv_safe( $value ) {
+		$value = (string) $value;
+		if ( '' !== $value && false !== strpos( "=+-@\t\r", $value[0] ) ) {
+			return "'" . $value;
+		}
+		return $value;
 	}
 }

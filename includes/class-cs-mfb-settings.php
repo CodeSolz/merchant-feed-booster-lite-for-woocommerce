@@ -18,6 +18,18 @@ class CodeSolz_MFB_Settings {
 	 */
 	public static function register() {
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
+		add_filter( 'option_page_capability_cs_mfb_settings_group', array( __CLASS__, 'settings_capability' ) );
+	}
+
+	/**
+	 * Let options.php accept the settings form from anyone who can open the
+	 * settings page. Without this WordPress requires manage_options, so a
+	 * Shop Manager could see the page but saving was refused.
+	 *
+	 * @return string
+	 */
+	public static function settings_capability() {
+		return CodeSolz_MFB_Admin::cap();
 	}
 
 	/**
@@ -159,6 +171,9 @@ class CodeSolz_MFB_Settings {
 	/**
 	 * Sanitize settings input from the settings form.
 	 *
+	 * options.php has already unslashed $input, so it is not unslashed again
+	 * here: doing so removed backslashes the user typed.
+	 *
 	 * @param mixed $input Raw input.
 	 * @return array
 	 */
@@ -175,13 +190,13 @@ class CodeSolz_MFB_Settings {
 		$out['enforce_gtin_mpn']         = ! empty( $input['enforce_gtin_mpn'] ) ? 1 : 0;
 		$out['enable_image_checks']      = ! empty( $input['enable_image_checks'] ) ? 1 : 0;
 		$out['enable_smart_suggestions'] = ! empty( $input['enable_smart_suggestions'] ) ? 1 : 0;
-		$out['feed_title']               = isset( $input['feed_title'] ) ? sanitize_text_field( wp_unslash( $input['feed_title'] ) ) : '';
-		$out['feed_prefix']              = isset( $input['feed_prefix'] ) ? sanitize_text_field( wp_unslash( $input['feed_prefix'] ) ) : '';
-		$out['default_brand']            = isset( $input['default_brand'] ) ? sanitize_text_field( wp_unslash( $input['default_brand'] ) ) : '';
-		$out['default_google_category']  = isset( $input['default_google_category'] ) ? sanitize_text_field( wp_unslash( $input['default_google_category'] ) ) : '';
+		$out['feed_title']               = isset( $input['feed_title'] ) ? sanitize_text_field( $input['feed_title'] ) : '';
+		$out['feed_prefix']              = isset( $input['feed_prefix'] ) ? sanitize_text_field( $input['feed_prefix'] ) : '';
+		$out['default_brand']            = isset( $input['default_brand'] ) ? sanitize_text_field( $input['default_brand'] ) : '';
+		$out['default_google_category']  = isset( $input['default_google_category'] ) ? sanitize_text_field( $input['default_google_category'] ) : '';
 
 		// Validate refresh time (HH:MM format).
-		$time_raw = isset( $input['refresh_time'] ) ? sanitize_text_field( wp_unslash( $input['refresh_time'] ) ) : '02:00';
+		$time_raw = isset( $input['refresh_time'] ) ? sanitize_text_field( $input['refresh_time'] ) : '02:00';
 		$out['refresh_time'] = preg_match( '/^\d{2}:\d{2}$/', $time_raw ) ? $time_raw : '02:00';
 
 		// Custom interval fields.
